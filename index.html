@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GIS Portfolio</title>
-  <meta name="description" content="Skylar Baria's Portfolio of ArcGIS maps" />
+  <meta name="description" content="Portfolio of ArcGIS maps and spatial analysis projects." />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
@@ -103,6 +103,11 @@
     .where { color: var(--accent); font-size: .78rem; margin-bottom: .35rem; }
     .card-body p { margin: 0; color: var(--muted); font-size: .88rem; }
 
+    /* Top navigation */
+    .topnav { display: flex; gap: 1.25rem; margin-bottom: .75rem; font-size: .9rem; }
+    .topnav a { color: var(--muted); text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
+    .topnav a:hover, .topnav a[aria-current] { color: var(--text); border-color: var(--accent); }
+
     /* ASCII animations */
     .ascii {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -169,6 +174,10 @@
 <body>
   <div class="wrap">
     <header>
+      <nav class="topnav">
+        <a href="index.html" aria-current="page">Maps</a>
+        <a href="publications.html">CV &amp; Publications</a>
+      </nav>
       <h1>Your Name · GIS Portfolio</h1>
       <p>Maps and spatial analysis built with ArcGIS. Click a pin to jump to a place, or scroll down and click any map to view it full size.</p>
       <pre class="ascii wave" id="wave" aria-hidden="true"></pre>
@@ -182,7 +191,7 @@
 
   <footer>
     Map pins by <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> ·
-    Basemap © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>
+    Basemap tiles © <a href="https://www.esri.com" target="_blank" rel="noopener">Esri</a>
   </footer>
 
   <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Map viewer">
@@ -220,7 +229,7 @@
             title: "Annual Solar Potential of the Contiguous United States",
             where: "Contiguous United States",
             description: "Annual solar potential in kWh/m²/day across the contiguous United States.",
-            image: "image/Project1_Baria.jpg"
+            image: "Project1.jpg"
           }
         ]
       },
@@ -234,19 +243,19 @@
             title: "Congressional District Changes in the Tampa Bay Area",
             where: "Tampa Bay Area, FL",
             description: "Change in Florida's congressional districts from 2025 to 2026, highlighting which cities and CDPs changed and whether a largely Democratic or Republican district was affected.",
-            image: "image/Proj2_Updated.jpg"
+            image: "Project2.jpg"
           },
           {
             title: "Possible Trapped Manatee Deaths in Pinellas County, 2018–2020",
             where: "Pinellas County, FL",
             description: "Manatee deaths in Pinellas County and whether each was deemed \"trapped\" or not.",
-            image: "image/Proj3_Updated.jpg"
+            image: "Project3.jpg"
           },
           {
             title: "Unhealthy Trees on Eckerd College Campus",
             where: "Eckerd College, St. Petersburg, FL",
             description: "Surveyed trees on campus, showing which were unhealthy and whether strangler figs were present.",
-            image: "image/Proje4_Updated.jpg"
+            image: "Project4.jpg"
           }
         ]
       },
@@ -260,7 +269,7 @@
             title: "Priority Areas for Threatened and Endangered Plants in Hawai\u2018i",
             where: "Hawai\u2018i",
             description: "Threatened and endangered plant (TEP) density across several Hawaiian islands, with priority areas that include a 1 km buffer around very high density areas.",
-            image: "image/Project5Baria.jpg"
+            image: "Project5.jpg"
           }
         ]
       }
@@ -439,10 +448,13 @@
     } else {
       const map = L.map("map", { scrollWheelZoom: false, worldCopyJump: true });
 
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
-        subdomains: "abcd",
-        maxZoom: 19
+      // Keyless Esri dark gray basemap (no API key needed) plus a labels layer on top
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+        attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, FAO, NOAA, USGS',
+        maxZoom: 16
+      }).addTo(map);
+      L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+        maxZoom: 16
       }).addTo(map);
 
       const points = [];
