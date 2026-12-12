@@ -4,18 +4,20 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>GIS Portfolio</title>
-  <meta name="description" content="Portfolio of ArcGIS and GIS projects." />
+  <meta name="description" content="Skylar Baria's Portfolio of ArcGIS maps" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #091833;
+      --bg: #0b1020;
       --panel: #121a30;
-      --panel-hover: #133e7c;
-      --border: #711c91;
-      --text: #0abdc6;
-      --muted: #ea00d9;
-      --accent: #00ff9f;
+      --panel-hover: #18223f;
+      --border: #24304f;
+      --text: #e8ecf6;
+      --muted: #94a0bd;
+      --accent: #3fc8ff;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       background: var(--bg);
@@ -23,89 +25,141 @@
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       line-height: 1.5;
     }
-    header { padding: 2.5rem 1.5rem 0; max-width: 1200px; margin: 0 auto; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+
+    header { padding: 2.5rem 0 1.25rem; }
     header h1 { margin: 0 0 .25rem; font-size: clamp(1.8rem, 4vw, 2.6rem); }
-    header p { margin: 0; color: var(--muted); max-width: 60ch; }
+    header p { margin: 0; color: var(--muted); max-width: 62ch; }
 
-    main {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 1.5rem;
-      display: grid;
-      grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-      gap: 2rem;
-      align-items: center;
-    }
-    @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
-
-    /* Globe */
-    .globe-wrap { position: relative; width: 100%; max-width: 640px; margin: 0 auto; aspect-ratio: 1; }
-    #globe { width: 100%; height: 100%; cursor: grab; touch-action: none; }
-    #globe.dragging { cursor: grabbing; }
-    .hint { text-align: center; color: var(--muted); font-size: .8rem; margin-top: .5rem; }
-
-    /* Marker labels (CSS Anchor Positioning, degrades gracefully if unsupported) */
-    .marker-label {
-      position: absolute;
-      bottom: anchor(top);
-      left: anchor(center);
-      translate: -50% 0;
-      margin-bottom: 8px;
-      padding: .2rem .55rem;
-      background: rgba(10, 15, 30, .9);
+    /* Location map */
+    #map {
+      height: clamp(300px, 48vh, 460px);
       border: 1px solid var(--border);
-      color: var(--text);
-      font-size: .72rem;
-      border-radius: 4px;
-      white-space: nowrap;
-      pointer-events: none;
-      transition: opacity .3s;
+      border-radius: 12px;
+      background: var(--panel);
+      z-index: 0;
+    }
+    .map-note { color: var(--muted); font-size: .8rem; margin: .5rem 0 0; text-align: center; }
+
+    .pin {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: var(--bg);
+      font: 700 .95rem system-ui, sans-serif;
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 5px rgba(63, 200, 255, .3);
+      cursor: pointer;
+    }
+    .leaflet-popup-content-wrapper { background: var(--panel); color: var(--text); border: 1px solid var(--border); }
+    .leaflet-popup-tip { background: var(--panel); }
+    .popup strong { display: block; margin-bottom: .1rem; }
+    .popup span { color: var(--muted); font-size: .85rem; }
+    .popup button {
+      display: block;
+      margin-top: .5rem;
+      font: inherit;
+      font-size: .85rem;
+      font-weight: 600;
+      color: var(--bg);
+      background: var(--accent);
+      border: 0;
+      border-radius: 6px;
+      padding: .3rem .7rem;
+      cursor: pointer;
     }
 
-    /* Project list */
-    .projects { display: flex; flex-direction: column; gap: .75rem; }
-    .project {
+    /* Place sections */
+    main { padding: 2rem 0 1rem; }
+    .place { margin-bottom: 2.5rem; scroll-margin-top: 1rem; border-radius: 12px; transition: box-shadow .4s; }
+    .place.flash { box-shadow: 0 0 0 3px var(--accent); }
+    .place-head { display: flex; align-items: baseline; gap: .75rem; margin-bottom: .9rem; }
+    .place-head h2 { margin: 0; font-size: 1.4rem; }
+    .count { color: var(--muted); font-size: .85rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+
+    .card {
       text-align: left;
-      width: 100%;
       font: inherit;
       color: inherit;
       background: var(--panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 1rem 1.1rem;
+      padding: 0;
+      overflow: hidden;
       cursor: pointer;
       transition: background .2s, border-color .2s, transform .2s;
     }
-    .project:hover { background: var(--panel-hover); }
-    .project:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-    .project.active { border-color: var(--accent); transform: translateX(4px); }
-    .project h2 { margin: 0 0 .15rem; font-size: 1.05rem; }
-    .project .place { color: var(--accent); font-size: .8rem; margin-bottom: .35rem; }
-    .project p { margin: 0; color: var(--muted); font-size: .9rem; }
-    .project .details { display: none; margin-top: .75rem; }
-    .project.active .details { display: block; }
-    .tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: .6rem 0; }
-    .tag { font-size: .7rem; padding: .1rem .5rem; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); }
-    .link {
-      display: inline-block;
-      margin-top: .25rem;
-      color: var(--bg);
-      background: var(--accent);
-      padding: .35rem .8rem;
-      border-radius: 6px;
-      font-size: .85rem;
-      font-weight: 600;
-      text-decoration: none;
+    .card:hover { background: var(--panel-hover); border-color: var(--accent); transform: translateY(-2px); }
+    .card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .thumb { aspect-ratio: 4 / 3; background: #0a0f1e; display: grid; place-items: center; overflow: hidden; }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .thumb.missing { padding: 1rem; text-align: center; color: var(--muted); font-size: .8rem; word-break: break-all; }
+    .card-body { padding: .9rem 1rem 1.1rem; }
+    .card-body h3 { margin: 0 0 .15rem; font-size: 1rem; }
+    .where { color: var(--accent); font-size: .78rem; margin-bottom: .35rem; }
+    .card-body p { margin: 0; color: var(--muted); font-size: .88rem; }
+
+    /* ASCII animations */
+    .ascii {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      color: var(--accent);
+      font-size: .8rem;
+      line-height: 1.15;
+      margin: 0;
+      white-space: pre;
+      user-select: none;
     }
-    .link:hover { filter: brightness(1.1); }
-    .img-link { display: block; margin-top: .25rem; }
-    .map-img {
-      display: block;
-      width: 100%;
-      max-height: 320px;
-      object-fit: cover;
-      border-radius: 8px;
+    .wave { opacity: .7; overflow: hidden; margin-top: .9rem; }
+    .place-head { align-items: center; }
+    .place-head .ascii { margin-left: auto; }
+    .swim {
+      position: relative;
+      overflow: hidden;
+      height: 4.6rem;
+      margin-bottom: 1rem;
+      border-bottom: 1px dashed var(--border);
+    }
+    .swim .ascii { position: absolute; top: .4rem; left: -25ch; animation: swim 20s linear infinite; }
+    @keyframes swim { from { left: -25ch; } to { left: 100%; } }
+    @media (prefers-reduced-motion: reduce) {
+      .swim .ascii { animation: none; left: 1rem; }
+    }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background: rgba(4, 7, 16, .92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+    }
+    .lb-inner { max-width: 1100px; width: 100%; max-height: 100%; overflow: auto; }
+    .lb-inner img { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 8px; background: #0a0f1e; }
+    .lb-missing { text-align: center; color: var(--muted); padding: 2rem; word-break: break-all; }
+    .lb-text { max-width: 70ch; margin: 1rem auto 0; }
+    .lb-text h3 { margin: 0 0 .15rem; font-size: 1.2rem; }
+    .lb-text p { margin: .4rem 0 0; color: var(--muted); }
+    .lb-close {
+      position: absolute;
+      top: .75rem;
+      right: .9rem;
+      font: inherit;
+      font-size: 1.6rem;
+      line-height: 1;
+      color: var(--text);
+      background: var(--panel);
       border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 2.4rem;
+      height: 2.4rem;
+      cursor: pointer;
     }
 
     footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1rem 1rem 2.5rem; }
@@ -113,246 +167,314 @@
   </style>
 </head>
 <body>
-  <header>
-    <h1>Skylar Baria · GIS Portfolio</h1>
-    <p>Pick a project or drag the globe to explore.</p>
-  </header>
+  <div class="wrap">
+    <header>
+      <h1>Your Name · GIS Portfolio</h1>
+      <p>Maps and spatial analysis built with ArcGIS. Click a pin to jump to a place, or scroll down and click any map to view it full size.</p>
+      <pre class="ascii wave" id="wave" aria-hidden="true"></pre>
+    </header>
 
-  <main>
-    <section>
-      <div class="globe-wrap" id="globe-wrap">
-        <canvas id="globe" width="1200" height="1200" aria-label="Interactive globe showing project locations"></canvas>
-        <!-- marker labels are injected here by the script -->
-      </div>
-      <div class="hint">Drag to rotate · click a project to fly to it</div>
-    </section>
+    <div id="map" role="region" aria-label="Map of project locations"></div>
+    <p class="map-note" id="map-note"></p>
 
-    <section class="projects" id="projects" aria-label="Projects"></section>
-  </main>
+    <main id="places"></main>
+  </div>
 
   <footer>
-    Globe by <a href="https://cobe.vercel.app" target="_blank" rel="noopener">COBE</a> ·
-    Maps by <a href="https://www.esri.com/en-us/arcgis/about-arcgis/overview" target="_blank" rel="noopener">ArcGIS</a>
+    Map pins by <a href="https://leafletjs.com" target="_blank" rel="noopener">Leaflet</a> ·
+    Basemap © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>
   </footer>
 
-  <script type="module">
-    // Load COBE defensively: if the CDN is blocked, the rest of the page still works.
-    let createGlobe = null;
-    const COBE_URLS = [
-      "https://esm.sh/cobe",
-      "https://cdn.jsdelivr.net/npm/cobe/+esm",
-      "https://cdn.skypack.dev/cobe"
-    ];
-    for (const url of COBE_URLS) {
-      try {
-        ({ default: createGlobe } = await import(url));
-        if (createGlobe) break;
-      } catch (err) {
-        console.warn("COBE failed to load from", url, err);
-      }
-    }
-    if (!createGlobe) console.error("Could not load COBE from any CDN.");
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="Map viewer">
+    <button class="lb-close" id="lb-close" type="button" aria-label="Close">×</button>
+    <div class="lb-inner">
+      <div id="lb-media"></div>
+      <div class="lb-text">
+        <h3 id="lb-title"></h3>
+        <div class="where" id="lb-where"></div>
+        <p id="lb-desc"></p>
+      </div>
+    </div>
+  </div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
     // ============================================================
-    //  EDIT ME: replace these sample projects with your own.
-    //  location = [latitude, longitude]
-    //  image = (optional) path to a map photo in your repo, e.g. "images/my-map.png".
-    //          If you leave it out, the page looks for images/<id>.jpg
-    //  url = (optional) leave as "" if you only have a photo, no link
-    //  url = link to your ArcGIS StoryMap, Web Map, Dashboard, or
-    //        Experience (use the "Share" link from ArcGIS Online)
+    //  EDIT ME
+    //  IMAGE_DIR  = the folder in your repo that holds your map photos
+    //  Each place has one pin on the map and one section on the page.
+    //  To add a place later (e.g. Edinburgh, Montauk), copy a block
+    //  below and change the name, center [lat, lon], and maps.
+    //  Image file names are case-sensitive: "Project1.jpg" is not "project1.jpg".
     // ============================================================
-    const PROJECTS = [
+    const IMAGE_DIR = "image";
+
+    const PLACES = [
       {
-        id: "solar-potential",
-        title: "Annual Solar Potential (kWh/m^2/day) of the Contiguous United States",
-        place: "Phoenix, Arizona",
-        location: [33.44, -112.07],
-        summary: "A map of the contiguous US showing the potential for solar power, using the climatological solar radiation model from the National Renewable Energy Lab.",
-        tags: ["ArcGIS Pro", "Spatial Analysis"],
-        image: "image/Project1_Baria.jpg",
-        url: ""
+        id: "continental-us",
+        ascii: "sun",
+        name: "Continental United States",
+        center: [39.5, -98.35],
+        maps: [
+          {
+            title: "Annual Solar Potential of the Contiguous United States",
+            where: "Contiguous United States",
+            description: "Annual solar potential in kWh/m²/day across the contiguous United States.",
+            image: "Project1.jpg"
+          }
+        ]
       },
       {
-        id: "district-changes",
-        title: "Congressional District Changes in the Tampa Bay Area",
-        place: "Tampa Bay, Florida",
-        location: [27.77, -82.64],
-        summary: "Map illustrating the 2026 congressional districts compared to previous districting, highlighting cities and census designated places that have changed districts.",
-        tags: ["ArcGIS Pro", "Census data", "Voting data"],
-        image: "image/Project2Baria.jpg",
-        url: ""
+        id: "tampa-bay",
+        ascii: "manatee",
+        name: "Tampa Bay Area, Florida",
+        center: [27.85, -82.65],
+        maps: [
+          {
+            title: "Congressional District Changes in the Tampa Bay Area",
+            where: "Tampa Bay Area, FL",
+            description: "Change in Florida's congressional districts from 2025 to 2026, highlighting which cities and CDPs changed and whether a largely Democratic or Republican district was affected.",
+            image: "Project2.jpg"
+          },
+          {
+            title: "Possible Trapped Manatee Deaths in Pinellas County, 2018–2020",
+            where: "Pinellas County, FL",
+            description: "Manatee deaths in Pinellas County and whether each was deemed \"trapped\" or not.",
+            image: "Project3.jpg"
+          },
+          {
+            title: "Unhealthy Trees on Eckerd College Campus",
+            where: "Eckerd College, St. Petersburg, FL",
+            description: "Surveyed trees on campus, showing which were unhealthy and whether strangler figs were present.",
+            image: "Project4.jpg"
+          }
+        ]
       },
       {
-        id: "habitat",
-        title: "Habitat Connectivity Map",
-        place: "Nairobi, Kenya",
-        location: [-1.29, 36.82],
-        summary: "Least-cost corridor analysis linking protected areas for wildlife movement.",
-        tags: ["Remote sensing", "Raster analysis", "StoryMaps"],
-        url: "https://www.arcgis.com/"
-      },
-      {
-        id: "urban-heat",
-        title: "Urban Heat Island Mapping",
-        place: "Tokyo, Japan",
-        location: [35.68, 139.65],
-        summary: "Landsat thermal imagery combined with land-cover data to identify heat hotspots.",
-        tags: ["Landsat", "Zonal statistics", "Web Map"],
-        url: "https://www.arcgis.com/"
+        id: "hawaii",
+        ascii: "plant",
+        name: "Hawai\u2018i",
+        center: [20.6, -157.0],
+        maps: [
+          {
+            title: "Priority Areas for Threatened and Endangered Plants in Hawai\u2018i",
+            where: "Hawai\u2018i",
+            description: "Threatened and endangered plant (TEP) density across several Hawaiian islands, with priority areas that include a 1 km buffer around very high density areas.",
+            image: "Project5.jpg"
+          }
+        ]
       }
     ];
+    // ============================================================
 
-    // ---------- helpers ----------
-    const TAU = Math.PI * 2;
-    // lat/lon -> [phi, theta] that faces that point toward the camera
-    const locationToAngles = (lat, lon) => [
-      Math.PI - ((lon * Math.PI) / 180 - Math.PI / 2),
-      (lat * Math.PI) / 180
-    ];
-    // shortest signed angular difference
-    const angleDiff = (a, b) => ((((b - a + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+    const imgPath = m => `${IMAGE_DIR}/${m.image}`;
 
-    // ---------- build marker labels + project cards ----------
-    const wrap = document.getElementById("globe-wrap");
-    const list = document.getElementById("projects");
-    const cards = new Map();
+    // ---------- lightbox ----------
+    const lightbox = document.getElementById("lightbox");
+    const lbMedia = document.getElementById("lb-media");
+    let lastFocus = null;
 
-    for (const p of PROJECTS) {
-      const label = document.createElement("div");
-      label.className = "marker-label";
-      label.textContent = p.title;
-      label.style.positionAnchor = `--cobe-${p.id}`;
-      label.style.opacity = `var(--cobe-visible-${p.id}, 0)`;
-      wrap.appendChild(label);
-
-      const card = document.createElement("button");
-      card.className = "project";
-      card.type = "button";
-      card.innerHTML = `
-        <h2></h2>
-        <div class="place"></div>
-        <p></p>
-        <div class="details">
-          <a class="img-link" target="_blank" rel="noopener" title="Open full size"><img class="map-img" loading="lazy" alt=""></a>
-          <div class="tags"></div>
-          <a class="link" target="_blank" rel="noopener">View project →</a>
-        </div>`;
-      card.querySelector("h2").textContent = p.title;
-      card.querySelector(".place").textContent = p.place;
-      card.querySelector("p").textContent = p.summary;
-      p.tags.forEach(t => {
-        const s = document.createElement("span");
-        s.className = "tag";
-        s.textContent = t;
-        card.querySelector(".tags").appendChild(s);
+    function openLightbox(m) {
+      lastFocus = document.activeElement;
+      lbMedia.innerHTML = "";
+      const img = new Image();
+      img.alt = `Map: ${m.title}`;
+      img.addEventListener("error", () => {
+        lbMedia.innerHTML = "";
+        const d = document.createElement("div");
+        d.className = "lb-missing";
+        d.textContent = `Image not found: ${imgPath(m)}`;
+        lbMedia.appendChild(d);
       });
-      // Map photo: uses p.image if set, otherwise images/<id>.jpg. Hidden if the file doesn't exist.
-      const imgLink = card.querySelector(".img-link");
-      const img = card.querySelector(".map-img");
-      const src = p.image || `images/${p.id}.jpg`;
-      img.src = src;
-      img.alt = `Map: ${p.title}`;
-      imgLink.href = src;
-      imgLink.addEventListener("click", e => e.stopPropagation());
-      img.addEventListener("error", () => imgLink.remove());
+      img.src = imgPath(m);
+      lbMedia.appendChild(img);
+      document.getElementById("lb-title").textContent = m.title;
+      document.getElementById("lb-where").textContent = m.where;
+      document.getElementById("lb-desc").textContent = m.description;
+      lightbox.hidden = false;
+      document.body.style.overflow = "hidden";
+      document.getElementById("lb-close").focus();
+    }
+    function closeLightbox() {
+      lightbox.hidden = true;
+      lbMedia.innerHTML = "";
+      document.body.style.overflow = "";
+      if (lastFocus) lastFocus.focus();
+    }
+    lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
+    document.getElementById("lb-close").addEventListener("click", closeLightbox);
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
 
-      // Link button: only shown if the project has a url
-      const a = card.querySelector(".link");
-      if (p.url) {
-        a.href = p.url;
-        a.addEventListener("click", e => e.stopPropagation());
-      } else {
-        a.remove();
+    // ---------- ASCII animations ----------
+    // Each piece of art is a list of frames; each frame is a list of lines.
+    // Edit the art here, or give a place  ascii: "sun" | "manatee" | "plant".
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const ART = {
+      sun: {
+        ms: 700,
+        frames: [
+          ["  \\  |  /", " --  O  --", "  /  |  \\"],
+          ["  .  |  .", " --  O  --", "  .  |  ."]
+        ]
+      },
+      manatee: {
+        ms: 500,
+        frames: [
+          ["   .-~~~~~-.   ", " ,'         `-._ ", "< ~~   __   o  ) ", " `-.__.'  `~~~'  "],
+          ["   .-~~~~~-.   ", " ,'         `-._ ", "<~ ~   __   o  ) ", " `-.__.'  `~~~'  "]
+        ]
+      },
+      plant: {
+        ms: 900,
+        frames: [
+          ["", "", "", " _|_ "],
+          ["", "", "  |  ", " _|_ "],
+          ["", " \\|/ ", "  |  ", " _|_ "],
+          ["\\\\|//", " \\|/ ", "  |  ", " _|_ "]
+        ]
       }
-      card.addEventListener("click", () => select(p.id));
-      list.appendChild(card);
-      cards.set(p.id, card);
+    };
+
+    function playFrames(el, frames, ms) {
+      let i = 0;
+      const draw = () => { el.textContent = frames[i % frames.length].join("\n"); i++; };
+      draw();
+      if (!reduceMotion) setInterval(draw, ms);
     }
 
-    // ---------- globe ----------
-    const canvas = document.getElementById("globe");
-    let phi = 0, theta = 0.25;
-    let targetPhi = 0, targetTheta = 0.25;
-    let focused = false, dragging = false;
-    let lastX = 0, lastY = 0, resumeTimer;
-
-    let globe = { update() {} };
-    try {
-    globe = createGlobe ? createGlobe(canvas, {
-      devicePixelRatio: 2,
-      width: 600 * 2,
-      height: 600 * 2,
-      phi, theta,
-      dark: 1,
-      diffuse: 1.2,
-      mapSamples: 16000,
-      mapBrightness: 6,
-      baseColor: [0.3, 0.3, 0.35],
-      markerColor: [0.25, 0.8, 1],
-      glowColor: [0.1, 0.2, 0.45],
-      markerElevation: 0.02,
-      markers: PROJECTS.map(p => ({ location: p.location, size: 0.05, id: p.id }))
-    }) : globe;
-    } catch (err) {
-      console.error("COBE failed to start:", err);
-      document.querySelector(".hint").textContent = "Globe error: " + (err && err.message ? err.message : err);
+    // Wave banner under the page title
+    const waveEl = document.getElementById("wave");
+    if (waveEl) {
+      const chars = ["_", ".", "-", "~", "^"];
+      const cols = 110;
+      let t = 0;
+      const drawWave = () => {
+        let line = "";
+        for (let x = 0; x < cols; x++) {
+          const v = Math.sin(x * 0.35 + t) + Math.sin(x * 0.13 - t * 0.7);
+          line += chars[Math.min(chars.length - 1, Math.floor(((v + 2) / 4) * chars.length))];
+        }
+        waveEl.textContent = line;
+        t += 0.25;
+      };
+      drawWave();
+      if (!reduceMotion) setInterval(drawWave, 120);
     }
 
-    if (!createGlobe) {
-      document.querySelector(".hint").textContent =
-        "The globe couldn't load here (the COBE script was blocked or offline). The project list still works.";
-    }
+    // ---------- page sections ----------
+    const placesEl = document.getElementById("places");
 
-    function select(id) {
-      const p = PROJECTS.find(x => x.id === id);
-      [targetPhi, targetTheta] = locationToAngles(...p.location);
-      focused = true;
-      clearTimeout(resumeTimer);
-      cards.forEach((c, key) => c.classList.toggle("active", key === id));
-    }
+    for (const place of PLACES) {
+      const section = document.createElement("section");
+      section.className = "place";
+      section.id = place.id;
+      section.innerHTML = `
+        <div class="place-head"><h2></h2><span class="count"></span></div>
+        <div class="grid"></div>`;
+      section.querySelector("h2").textContent = place.name;
+      const n = place.maps.length;
+      section.querySelector(".count").textContent = `${n} map${n === 1 ? "" : "s"}`;
+      const grid = section.querySelector(".grid");
 
-    function animate() {
-      if (!dragging) {
-        if (focused) {
-          phi += angleDiff(phi, targetPhi) * 0.08;
-          theta += (targetTheta - theta) * 0.08;
+      const art = ART[place.ascii];
+      if (art) {
+        const pre = document.createElement("pre");
+        pre.className = `ascii ${place.ascii}`;
+        pre.setAttribute("aria-hidden", "true");
+        playFrames(pre, art.frames, art.ms);
+        if (place.ascii === "manatee") {
+          const strip = document.createElement("div");
+          strip.className = "swim";
+          strip.appendChild(pre);
+          section.insertBefore(strip, grid);
         } else {
-          phi += 0.003;
-          theta += (0.25 - theta) * 0.05;
+          section.querySelector(".place-head").appendChild(pre);
         }
       }
-      globe.update({ phi, theta });
-      requestAnimationFrame(animate);
-    }
-    animate();
 
-    // ---------- drag to rotate ----------
-    canvas.addEventListener("pointerdown", e => {
-      dragging = true;
-      lastX = e.clientX; lastY = e.clientY;
-      canvas.classList.add("dragging");
-      canvas.setPointerCapture(e.pointerId);
-      clearTimeout(resumeTimer);
-    });
-    canvas.addEventListener("pointermove", e => {
-      if (!dragging) return;
-      phi += (e.clientX - lastX) / 200;
-      theta = Math.max(-1.2, Math.min(1.2, theta + (e.clientY - lastY) / 200));
-      lastX = e.clientX; lastY = e.clientY;
-    });
-    const endDrag = () => {
-      if (!dragging) return;
-      dragging = false;
-      canvas.classList.remove("dragging");
-      focused = false; // resume auto-rotate from wherever the user left it
-      cards.forEach(c => c.classList.remove("active"));
-    };
-    canvas.addEventListener("pointerup", endDrag);
-    canvas.addEventListener("pointercancel", endDrag);
-  </script>
-</body>
-</html>
+      for (const m of place.maps) {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "card";
+        card.innerHTML = `
+          <div class="thumb"></div>
+          <div class="card-body"><h3></h3><div class="where"></div><p></p></div>`;
+        card.querySelector("h3").textContent = m.title;
+        card.querySelector(".where").textContent = m.where;
+        card.querySelector("p").textContent = m.description;
+
+        const thumb = card.querySelector(".thumb");
+        const img = new Image();
+        img.loading = "lazy";
+        img.alt = `Map: ${m.title}`;
+        img.addEventListener("error", () => {
+          thumb.classList.add("missing");
+          thumb.textContent = `Image not found: ${imgPath(m)}`;
+        });
+        img.src = imgPath(m);
+        thumb.appendChild(img);
+
+        card.addEventListener("click", () => openLightbox(m));
+        grid.appendChild(card);
+      }
+      placesEl.appendChild(section);
+    }
+
+    function goTo(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.add("flash");
+      setTimeout(() => el.classList.remove("flash"), 1600);
+    }
+
+    // ---------- location map (Leaflet) ----------
+    const mapEl = document.getElementById("map");
+    const note = document.getElementById("map-note");
+
+    if (typeof L === "undefined") {
+      mapEl.hidden = true;
+      note.textContent = "The location map couldn't load, but all of the maps are below.";
+    } else {
+      const map = L.map("map", { scrollWheelZoom: false, worldCopyJump: true });
+
+      L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        subdomains: "abcd",
+        maxZoom: 19
+      }).addTo(map);
+
+      const points = [];
+      for (const place of PLACES) {
+        const n = place.maps.length;
+        const icon = L.divIcon({
+          className: "pin-wrap",
+          html: `<span class="pin">${n}</span>`,
+          iconSize: [34, 34],
+          iconAnchor: [17, 17],
+          popupAnchor: [0, -18]
+        });
+        const marker = L.marker(place.center, { icon, title: place.name }).addTo(map);
+
+        const popup = document.createElement("div");
+        popup.className = "popup";
+        const strong = document.createElement("strong");
+        strong.textContent = place.name;
+        const sub = document.createElement("span");
+        sub.textContent = `${n} map${n === 1 ? "" : "s"}`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "View maps ↓";
+        btn.addEventListener("click", () => { map.closePopup(); goTo(place.id); });
+        popup.append(strong, sub, btn);
+        marker.bindPopup(popup);
+
+        points.push(place.center);
+      }
+      map.fitBounds(points, { padding: [50, 50], maxZoom: 5 });
+      note.textContent = "Pins show how many maps are at each place.";
+    }
   </script>
 </body>
 </html>
