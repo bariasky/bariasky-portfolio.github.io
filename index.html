@@ -147,6 +147,7 @@
     .lb-text { max-width: 70ch; margin: 1rem auto 0; }
     .lb-text h3 { margin: 0 0 .15rem; font-size: 1.2rem; }
     .lb-text p { margin: .4rem 0 0; color: var(--muted); }
+    .lb-details { margin-top: .6rem; } and .lb-details p { margin: .8rem 0 0; color: var(--text); font-size: 1.02rem; line-height: 1.7; }
     .lb-close {
       position: absolute;
       top: .75rem;
@@ -198,6 +199,7 @@
         <h3 id="lb-title"></h3>
         <div class="where" id="lb-where"></div>
         <p id="lb-desc"></p>
+        <div class="lb-details" id="lb-details"></div>
       </div>
     </div>
   </div>
@@ -294,6 +296,18 @@
       document.getElementById("lb-title").textContent = m.title;
       document.getElementById("lb-where").textContent = m.where;
       document.getElementById("lb-desc").textContent = m.description;
+      const detailsEl = document.getElementById("lb-details");
+      detailsEl.innerHTML = "";
+      const paras = Array.isArray(m.details)
+        ? m.details
+        : (m.details ? String(m.details).split(/\n\s*\n/) : []);
+      for (const para of paras) {
+        const text = String(para).trim();
+        if (!text) continue;
+        const p = document.createElement("p");
+        p.textContent = text;
+        detailsEl.appendChild(p);
+      }
       lightbox.hidden = false;
       document.body.style.overflow = "hidden";
       document.getElementById("lb-close").focus();
