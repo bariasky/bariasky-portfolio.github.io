@@ -8,13 +8,13 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --bg: #FFFDF2;
-      --panel: #FFFDF2;
-      --panel-hover: #b2d8d8;
-      --border: #f99192;
-      --text: #000000;
-      --muted: #006666;
-      --accent: #66b2b2;
+      --bg: #0b1020;
+      --panel: #121a30;
+      --panel-hover: #18223f;
+      --border: #24304f;
+      --text: #e8ecf6;
+      --muted: #94a0bd;
+      --accent: #3fc8ff;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
@@ -86,7 +86,7 @@
       font: inherit;
       color: inherit;
       background: var(--panel);
-      border: 2px solid var(--border);
+      border: 1px solid var(--border);
       border-radius: 10px;
       padding: 0;
       overflow: hidden;
@@ -108,19 +108,27 @@
     .topnav a { color: var(--muted); text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
     .topnav a:hover, .topnav a[aria-current] { color: var(--text); border-color: var(--accent); }
 
-    /* Animated ASCII (ascii.rest): style it like text */
+    /* Header marquee (ascii.rest): style it like text */
     ascii-art {
       display: block;
       max-width: 100%;
       overflow: hidden;
-      margin-top: .9rem;
+      margin: .25rem 0 .75rem;
       color: var(--accent);
-      font-size: 10px;
-      opacity: .85;
+      font-size: 18px;
     }
-    /* ascii.rest piece beside a section heading. Colored pieces use width; text pieces use font-size. */
-    .place-head { align-items: center; }
-    .place-head ascii-art { margin: 0 0 0 auto; width: min(280px, 45%); font-size: 7px; }
+    /* Keeps the page's <h1> for screen readers and search engines, hidden visually */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
 
     /* Lightbox */
     .lightbox {
@@ -159,29 +167,6 @@
     footer a { color: var(--muted); }
   </style>
 </head>
-  <script>
-  customElements.whenDefined("ascii-art").then(() => {
-    const art = document.querySelector("ascii-art");
-    const box = art.parentElement;          // the header; its width is the target
-    let lastWidth = 0;
-
-    function fit() {
-      const w = box.clientWidth;
-      if (!w || w === lastWidth) return;
-      art.style.width = "max-content";       // let it take its natural width
-      art.style.fontSize = "10px";
-      const natural = art.scrollWidth;       // natural width at 10px
-      art.style.width = "";
-      if (!natural) return;                  // the piece hasn't loaded yet
-      art.style.fontSize = (10 * w / natural) + "px";
-      lastWidth = w;
-    }
-
-    fit();
-    [300, 1000, 2500].forEach(ms => setTimeout(fit, ms)); // the piece loads a moment later
-    new ResizeObserver(fit).observe(box);
-  });
-</script>
 <body>
   <div class="wrap">
     <header>
@@ -190,7 +175,8 @@
         <a href="publications.html">CV &amp; Publications</a>
       </nav>
       <h1 class="sr-only">Your Name · GIS Portfolio</h1>
-      <ascii-art piece="marquee" options='{"text": "Skylar Baria · GIS Portfolio ·","speed":12}'></ascii-art>
+      <ascii-art piece="marquee" options='{"text":"Your Name · GIS Portfolio ·","speed":12}'></ascii-art>
+      <p>Maps and spatial analysis built with ArcGIS. Click a pin to jump to a place, or scroll down and click any map to view it full size.</p>
     </header>
 
     <div id="map" role="region" aria-label="Map of project locations"></div>
@@ -220,7 +206,12 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     // ============================================================
-    // update ontinualyl with projects - copy a block of text
+    //  EDIT ME
+    //  IMAGE_DIR  = the folder in your repo that holds your map photos
+    //  Each place has one pin on the map and one section on the page.
+    //  To add a place later (e.g. Edinburgh, Montauk), copy a block
+    //  below and change the name, center [lat, lon], and maps.
+    //  Image file names are case-sensitive: "Project1.jpg" is not "project1.jpg".
     // ============================================================
     const IMAGE_DIR = "image";
 
@@ -234,7 +225,7 @@
             title: "Annual Solar Potential of the Contiguous United States",
             where: "Contiguous United States",
             description: "Annual solar potential in kWh/m²/day across the contiguous United States.",
-            image: "Project1_Baria.jpg"
+            image: "Project1.jpg"
           }
         ]
       },
@@ -247,19 +238,19 @@
             title: "Congressional District Changes in the Tampa Bay Area",
             where: "Tampa Bay Area, FL",
             description: "Change in Florida's congressional districts from 2025 to 2026, highlighting which cities and CDPs changed and whether a largely Democratic or Republican district was affected.",
-            image: "Proj2_Updated.jpg"
+            image: "Project2.jpg"
           },
           {
             title: "Possible Trapped Manatee Deaths in Pinellas County, 2018–2020",
             where: "Pinellas County, FL",
             description: "Manatee deaths in Pinellas County and whether each was deemed \"trapped\" or not.",
-            image: "Proj3_Update.jpg"
+            image: "Project3.jpg"
           },
           {
             title: "Unhealthy Trees on Eckerd College Campus",
             where: "Eckerd College, St. Petersburg, FL",
             description: "Surveyed trees on campus, showing which were unhealthy and whether strangler figs were present.",
-            image: "Proj4_Update.jpg"
+            image: "Project4.jpg"
           }
         ]
       },
@@ -272,7 +263,7 @@
             title: "Priority Areas for Threatened and Endangered Plants in Hawai\u2018i",
             where: "Hawai\u2018i",
             description: "Threatened and endangered plant (TEP) density across several Hawaiian islands, with priority areas that include a 1 km buffer around very high density areas.",
-            image: "Project5Baria.jpg"
+            image: "Project5.jpg"
           }
         ]
       }
@@ -331,28 +322,6 @@
       const n = place.maps.length;
       section.querySelector(".count").textContent = `${n} map${n === 1 ? "" : "s"}`;
       const grid = section.querySelector(".grid");
-      
-      if (place.piece) {
-  const art = document.createElement("ascii-art");
-  art.setAttribute("piece", place.piece);
-  section.querySelector(".place-head").appendChild(art);
-}
-
-      const art = ART[place.ascii];
-      if (art) {
-        const pre = document.createElement("pre");
-        pre.className = `ascii ${place.ascii}`;
-        pre.setAttribute("aria-hidden", "true");
-        playFrames(pre, art.frames, art.ms);
-        if (place.ascii === "manatee") {
-          const strip = document.createElement("div");
-          strip.className = "swim";
-          strip.appendChild(pre);
-          section.insertBefore(strip, grid);
-        } else {
-          section.querySelector(".place-head").appendChild(pre);
-        }
-      }
 
       for (const m of place.maps) {
         const card = document.createElement("button");
