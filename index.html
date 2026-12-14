@@ -171,6 +171,29 @@
     footer a { color: var(--muted); }
   </style>
 </head>
+  <script>
+  customElements.whenDefined("ascii-art").then(() => {
+    const art = document.querySelector("ascii-art");
+    const box = art.parentElement;          // the header; its width is the target
+    let lastWidth = 0;
+
+    function fit() {
+      const w = box.clientWidth;
+      if (!w || w === lastWidth) return;
+      art.style.width = "max-content";       // let it take its natural width
+      art.style.fontSize = "10px";
+      const natural = art.scrollWidth;       // natural width at 10px
+      art.style.width = "";
+      if (!natural) return;                  // the piece hasn't loaded yet
+      art.style.fontSize = (10 * w / natural) + "px";
+      lastWidth = w;
+    }
+
+    fit();
+    [300, 1000, 2500].forEach(ms => setTimeout(fit, ms)); // the piece loads a moment later
+    new ResizeObserver(fit).observe(box);
+  });
+</script>
 <body>
   <div class="wrap">
     <header>
@@ -178,8 +201,8 @@
         <a href="index.html" aria-current="page">Maps</a>
         <a href="publications.html">CV &amp; Publications</a>
       </nav>
-      <h1>Skylar Baria · GIS Portfolio</h1>
-      <p>Maps and spatial analysis built with ArcGIS. Click a pin to jump to a place, or scroll down and click any map to view it full size.</p>
+      <h1>Skylar Baria</h1>
+      <h2>GIS Portfolio</h2>
       <ascii-art piece="sea-swell"></ascii-art>
     </header>
 
@@ -335,8 +358,8 @@
         frames: [
           ["", "", "", "", "", " /_\ "],
           ["", "", "", "", "  |  ", " /_\ "],
-          ["", "", "", " | ", "  |  ", " /_\ "],
-          ["", "", "/  |  \ ", " | ", "  |  ", " /_ \ " ],
+          ["", "", "", "  |  ", "  |  ", " /_\ "],
+          ["", "", "/  |  \ ", "  |  ", "  |  ", " /_\ " ],
           ["", " -- ( ) -- ", " /  |  \ ", " | ", " | ", " /_\ "],  
           [" \  |  /", " -- ( ) --", " /  |  \ ", " | ", " | ", " /_\ "]
         ]
