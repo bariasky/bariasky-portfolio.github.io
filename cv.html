@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CV &amp; Publications</title>
+  <meta name="description" content="CV, publications, and posters." />
+  <style>
+    :root {
+      --bg: #131518;
+      --panel: #131518;
+      --panel-hover: #1b1d21;
+      --border: #00f0ff;
+      --text: #e8ebef;
+      --muted: #9ca4af;
+      --accent: #ff46a2;
+    }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.5;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 0 1.5rem; }
+
+    .topnav { display: flex; gap: 1.25rem; margin-bottom: .75rem; font-size: .9rem; }
+    .topnav a { color: var(--muted); text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
+    .topnav a:hover, .topnav a[aria-current] { color: var(--text); border-color: var(--accent); }
+
+    header { padding: 2.5rem 0 1rem; }
+    header h1 { margin: 0 0 .25rem; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+    header p { margin: 0; color: var(--muted); max-width: 62ch; }
+
+    .block { margin: 2rem 0; }
+    .block h2 { font-size: 1.35rem; margin: 0 0 .9rem; padding-bottom: .4rem; border-bottom: 1px solid var(--border); }
+
+    .btn {
+      display: inline-block;
+      font-size: .82rem;
+      font-weight: 600;
+      text-decoration: none;
+      color: var(--bg);
+      background: var(--accent);
+      padding: .3rem .75rem;
+      border-radius: 3px;
+    }
+    .btn:hover { filter: brightness(1.1); }
+    .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+    .cv-card {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1.1rem 1.25rem;
+    }
+    .cv-card h3 { margin: 0; font-size: 1.05rem; }
+    .cv-card .sub { color: var(--muted); font-size: .85rem; }
+    .cv-actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+    .list { display: flex; flex-direction: column; gap: .9rem; }
+    .item {
+      display: flex;
+      gap: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 1rem 1.1rem;
+    }
+    .item .body { flex: 1; min-width: 0; }
+    .item h3 { margin: 0 0 .2rem; font-size: 1.02rem; }
+    .item .authors { color: var(--muted); font-size: .88rem; }
+    .item .venue { color: var(--accent); font-size: .85rem; margin: .15rem 0 .1rem; }
+    .item .note { color: var(--muted); font-size: .85rem; margin: .3rem 0 0; }
+    .item .links { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .65rem; }
+    .item .thumb { flex: 0 0 120px; align-self: flex-start; }
+    .item .thumb img { display: block; width: 120px; border-radius: 6px; border: 1px solid var(--border); }
+    @media (max-width: 520px) { .item { flex-direction: column; } .item .thumb { flex-basis: auto; } }
+    .empty { color: var(--muted); font-size: .9rem; }
+
+    footer { text-align: center; color: var(--muted); font-size: .8rem; padding: 1rem 1rem 2.5rem; }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <nav class="topnav">
+        <a href="index.html">Maps</a>
+        <a href="publications.html" aria-current="page">CV &amp; Publications</a>
+      </nav>
+      <h1>CV &amp; Publications</h1>
+      <p>My CV and conference posters.</p>
+    </header>
+
+    <main>
+      <section class="block" id="cv">
+        <h2>Curriculum Vitae</h2>
+        <div class="cv-card" id="cv-card"></div>
+      </section>
+
+     <!-- <section class="block" id="publications">
+        <h2>Publications</h2>
+        <div class="list" id="pubs"></div>
+      </section> -->
+
+      <section class="block" id="posters">
+        <h2>Posters &amp; Presentations</h2>
+        <div class="list" id="poster-list"></div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <a href="index.html">← Back to maps</a>
+  </footer>
+
+  <script>
+    // ============================================================
+    //  EDIT ME
+    //  Put your files in a folder in your repo (here: "files/").
+    //  File names are case-sensitive.
+    //  Every field except "title" is optional: leave out (or set to "")
+    //  anything you don't have and that button/line simply won't show.
+    // ============================================================
+
+    const CV = {
+      file: "files/YourName_CV.pdf",
+      updated: "December 2026"
+    };
+
+    // SAMPLE ENTRIES: replace with your own, or delete them.
+   // const PUBLICATIONS = [
+     // {
+     //   title: "Your Paper Title Goes Here",
+     //   authors: "Your Name, Coauthor Name",
+    //    venue: "Journal or Conference Name",
+    //    year: "2026",
+    //    doi: "",                       // e.g. "10.1234/abcd.5678" (the part after doi.org/)
+     //   pdf: "files/paper1.pdf",
+    //    url: "",                       // any other link, e.g. the journal page or a preprint
+    //    note: ""                       // e.g. "Under review" or "In preparation"
+   //   }
+   // ];
+
+    const POSTERS = [
+      {
+        title: "Your Poster Title Goes Here",
+        event: "Conference or Symposium Name",
+        year: "2026",
+        image: "files/posters/poster1.jpg",   // preview picture (optional)
+        pdf: "files/posters/poster1.pdf",     // full-size file (optional)
+        note: ""
+      }
+    ];
+    // ============================================================
+
+    function makeBtn(label, href, ghost) {
+      const a = document.createElement("a");
+      a.className = "btn" + (ghost ? " ghost" : "");
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.textContent = label;
+      return a;
+    }
+    function textEl(tag, cls, text) {
+      const el = document.createElement(tag);
+      if (cls) el.className = cls;
+      el.textContent = text;
+      return el;
+    }
+
+    // CV card
+    const cvCard = document.getElementById("cv-card");
+    const cvInfo = document.createElement("div");
+    cvInfo.append(textEl("h3", "", "Download my CV"));
+    if (CV.updated) cvInfo.append(textEl("div", "sub", "Last updated " + CV.updated));
+    const cvActions = document.createElement("div");
+    cvActions.className = "cv-actions";
+    const dl = makeBtn("Download PDF", CV.file);
+    dl.setAttribute("download", "");
+    dl.removeAttribute("target");
+    cvActions.append(dl, makeBtn("View in browser", CV.file, true));
+    cvCard.append(cvInfo, cvActions);
+
+    // Generic entry renderer
+    function renderList(containerId, items, kind) {
+      const box = document.getElementById(containerId);
+      if (!items.length) {
+        box.append(textEl("p", "empty", "Nothing here yet. Check back soon."));
+        return;
+      }
+      for (const it of items) {
+        const card = document.createElement("article");
+        card.className = "item";
+
+        // poster thumbnail (optional), opens the full file or image
+        if (it.image) {
+          const wrap = document.createElement("a");
+          wrap.className = "thumb";
+          wrap.href = it.pdf || it.image;
+          wrap.target = "_blank";
+          wrap.rel = "noopener";
+          const img = new Image();
+          img.loading = "lazy";
+          img.alt = "Poster preview: " + it.title;
+          img.addEventListener("error", () => wrap.remove());
+          img.src = it.image;
+          wrap.append(img);
+          card.append(wrap);
+        }
+
+        const body = document.createElement("div");
+        body.className = "body";
+        body.append(textEl("h3", "", it.title));
+        if (kind === "pub") {
+          if (it.authors) body.append(textEl("div", "authors", it.authors));
+          const venue = [it.venue, it.year].filter(Boolean).join(" · ");
+          if (venue) body.append(textEl("div", "venue", venue));
+        } else {
+          const where = [it.event, it.year].filter(Boolean).join(" · ");
+          if (where) body.append(textEl("div", "venue", where));
+        }
+        if (it.note) body.append(textEl("p", "note", it.note));
+
+        const links = document.createElement("div");
+        links.className = "links";
+        if (it.pdf) links.append(makeBtn("PDF", it.pdf));
+        if (it.doi) links.append(makeBtn("DOI", "https://doi.org/" + it.doi, true));
+        if (it.url) links.append(makeBtn("Link", it.url, true));
+        if (links.children.length) body.append(links);
+
+        card.append(body);
+        box.append(card);
+      }
+    }
+
+    renderList("pubs", PUBLICATIONS, "pub");
+    renderList("poster-list", POSTERS, "poster");
+  </script>
+</body>
+</html>
