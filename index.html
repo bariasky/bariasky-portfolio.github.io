@@ -189,9 +189,8 @@
         <a href="index.html" aria-current="page">Maps</a>
         <a href="publications.html">CV &amp; Publications</a>
       </nav>
-      <h1>Skylar Baria</h1>
-      <h2>GIS Portfolio</h2>
-      <ascii-art piece="sea-swell"></ascii-art>
+      <h1 class="sr-only">Your Name · GIS Portfolio</h1>
+      <ascii-art piece="marquee" options='{"text": "Skylar Baria · GIS Portfolio ·","speed":12}'></ascii-art>
     </header>
 
     <div id="map" role="region" aria-label="Map of project locations"></div>
@@ -228,7 +227,6 @@
     const PLACES = [
       {
         id: "continental-us",
-        ascii: "sun",
         name: "Continental United States",
         center: [39.5, -98.35],
         maps: [
@@ -242,7 +240,6 @@
       },
       {
         id: "tampa-bay",
-        ascii: "manatee",
         name: "Tampa Bay Area, Florida",
         center: [27.85, -82.65],
         maps: [
@@ -268,7 +265,6 @@
       },
       {
         id: "hawaii",
-        piece: "contour-map",
         name: "Hawai\u2018i",
         center: [20.6, -157.0],
         maps: [
@@ -320,65 +316,6 @@
     lightbox.addEventListener("click", e => { if (e.target === lightbox) closeLightbox(); });
     document.getElementById("lb-close").addEventListener("click", closeLightbox);
     document.addEventListener("keydown", e => { if (e.key === "Escape" && !lightbox.hidden) closeLightbox(); });
-
-    // ---------- ASCII animations ----------
-    // Each piece of art is a list of frames; each frame is a list of lines.
-    // Edit the art here, or give a place  ascii: "sun" | "manatee" | "plant".
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const ART = {
-      sun: {
-        ms: 700,
-        frames: [
-          ["  \\  |  /", " --  O  --", "  /  |  \\"],
-          ["  .  |  .", " --  O  --", "  .  |  ."]
-        ]
-      },
-      manatee: {
-        ms: 500,
-        frames: [
-          ["   .-~~~~~-.   ", " ,'         `-._ ", "< ~~   __   o  ) ", " `-.__.'  `~~~'  "],
-          ["   .-~~~~~-.   ", " ,'         `-._ ", "<~ ~   __   o  ) ", " `-.__.'  `~~~'  "]
-        ]
-      },
-      plant: {
-        ms: 900,
-        frames: [
-          ["", "", "", "", "", " /_\ "],
-          ["", "", "", "", "  |  ", " /_\ "],
-          ["", "", "", "  |  ", "  |  ", " /_\ "],
-          ["", "", "/  |  \ ", "  |  ", "  |  ", " /_\ " ],
-          ["", " -- ( ) -- ", " /  |  \ ", " | ", " | ", " /_\ "],  
-          [" \  |  /", " -- ( ) --", " /  |  \ ", " | ", " | ", " /_\ "]
-        ]
-      }
-    };
-
-    function playFrames(el, frames, ms) {
-      let i = 0;
-      const draw = () => { el.textContent = frames[i % frames.length].join("\n"); i++; };
-      draw();
-      if (!reduceMotion) setInterval(draw, ms);
-    }
-
-    // Wave banner under the page title
-    const waveEl = document.getElementById("wave");
-    if (waveEl) {
-      const chars = ["_", ".", "-", "~", "^"];
-      const cols = 110;
-      let t = 0;
-      const drawWave = () => {
-        let line = "";
-        for (let x = 0; x < cols; x++) {
-          const v = Math.sin(x * 0.35 + t) + Math.sin(x * 0.13 - t * 0.7);
-          line += chars[Math.min(chars.length - 1, Math.floor(((v + 2) / 4) * chars.length))];
-        }
-        waveEl.textContent = line;
-        t += 0.25;
-      };
-      drawWave();
-      if (!reduceMotion) setInterval(drawWave, 120);
-    }
 
     // ---------- page sections ----------
     const placesEl = document.getElementById("places");
