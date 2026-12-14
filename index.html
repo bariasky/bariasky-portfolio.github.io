@@ -108,31 +108,19 @@
     .topnav a { color: var(--muted); text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
     .topnav a:hover, .topnav a[aria-current] { color: var(--text); border-color: var(--accent); }
 
-    /* ASCII animations */
-    .ascii {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-      color: var(--accent);
-      font-size: .8rem;
-      line-height: 1.15;
-      margin: 0;
-      white-space: pre;
-      user-select: none;
-    }
-    .wave { opacity: .7; overflow: hidden; margin-top: .9rem; }
-    .place-head { align-items: center; }
-    .place-head .ascii { margin-left: auto; }
-    .swim {
-      position: relative;
+    /* Animated ASCII (ascii.rest): style it like text */
+    ascii-art {
+      display: block;
+      max-width: 100%;
       overflow: hidden;
-      height: 4.6rem;
-      margin-bottom: 1rem;
-      border-bottom: 1px dashed var(--border);
+      margin-top: .9rem;
+      color: var(--accent);
+      font-size: 10px;
+      opacity: .85;
     }
-    .swim .ascii { position: absolute; top: .4rem; left: -25ch; animation: swim 20s linear infinite; }
-    @keyframes swim { from { left: -25ch; } to { left: 100%; } }
-    @media (prefers-reduced-motion: reduce) {
-      .swim .ascii { animation: none; left: 1rem; }
-    }
+    /* ascii.rest piece beside a section heading. Colored pieces use width; text pieces use font-size. */
+    .place-head { align-items: center; }
+    .place-head ascii-art { margin: 0 0 0 auto; width: min(280px, 45%); font-size: 7px; }
 
     /* Lightbox */
     .lightbox {
@@ -280,7 +268,7 @@
       },
       {
         id: "hawaii",
-        ascii: "plant",
+        piece: "contour-map",
         name: "Hawai\u2018i",
         center: [20.6, -157.0],
         maps: [
@@ -406,6 +394,12 @@
       const n = place.maps.length;
       section.querySelector(".count").textContent = `${n} map${n === 1 ? "" : "s"}`;
       const grid = section.querySelector(".grid");
+      
+      if (place.piece) {
+  const art = document.createElement("ascii-art");
+  art.setAttribute("piece", place.piece);
+  section.querySelector(".place-head").appendChild(art);
+}
 
       const art = ART[place.ascii];
       if (art) {
