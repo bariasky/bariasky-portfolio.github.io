@@ -110,13 +110,15 @@
 
     /* Header marquee (ascii.rest): style it like text */
     ascii-art {
-      display: block;
-      max-width: 100%;
-      overflow: hidden;
-      margin: .25rem 0 .75rem;
-      color: var(--accent);
-      font-size: 18px;
-    }
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  margin: .25rem auto .75rem;
+  text-align: center;
+  color: var(--accent);
+  font-size: 18px;
+}
     /* Keeps the page's <h1> for screen readers and search engines, hidden visually */
     .sr-only {
       position: absolute;
@@ -149,6 +151,10 @@
     .lb-text p { margin: .4rem 0 0; color: var(--muted); }
     .lb-details { margin-top: .6rem; }
     .lb-details p { margin: .8rem 0 0; color: var(--text); font-size: 1.02rem; line-height: 1.7; }
+  .lb-close {
+  position: absolute;
+  top: .75rem;
+  right: .9rem;
       position: absolute;
       top: .75rem;
       right: .9rem;
